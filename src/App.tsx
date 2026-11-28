@@ -112,6 +112,7 @@ const App = () => (
               <Route path="/check/analyzing" />
               <Route path="/check/result" />
               <Route path="/check/document" />
+              <Route path="/check/person" />
               <Route path="/signals" />
               <Route path="/deals" />
               <Route path="/safe" />

@@ -28,13 +28,13 @@ export type Severity = 'strong' | 'medium' | 'info';
 export type Method = 'file_type' | 'hash' | 'pdf_metadata' | 'pdf_structure' | 'image_metadata' | 'provenance' | 'text_consistency' | 'user_comparison';
 
 export const METHOD_LABEL: Record<Method, string> = {
-  file_type: 'File type check',
-  hash: 'File fingerprint',
-  pdf_metadata: 'PDF metadata',
-  pdf_structure: 'PDF structure',
-  image_metadata: 'Image metadata',
-  provenance: 'Content credentials',
-  text_consistency: 'Text consistency',
+  file_type: 'What kind of file it is',
+  hash: 'File code',
+  pdf_metadata: 'Hidden details inside the PDF',
+  pdf_structure: 'How the PDF was saved',
+  image_metadata: 'Hidden details inside the picture',
+  provenance: 'Labels that say how the picture was made',
+  text_consistency: 'The words and numbers on it',
   user_comparison: 'Compared with what you told us',
 };
 

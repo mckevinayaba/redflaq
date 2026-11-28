@@ -386,3 +386,51 @@ body.prototype-active .rf-contact-fab {display:none;}
 .prototype-app .doc-file dd{word-break:break-all}
 .prototype-app .doc-file .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
 @media(min-width:640px){.prototype-app .doc-fields{grid-template-columns:1fr 1fr;gap:12px}}
+
+/* Plain-language layer (additive). Doors, stories, clues and the person check. */
+.prototype-app .section-sub{margin:-6px 0 14px}
+.prototype-app .doors{display:grid;grid-template-columns:1fr;gap:10px}
+.prototype-app .door{height:auto;white-space:normal;text-align:left;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:6px;padding:18px;border-radius:var(--r-lg);background:var(--ink-2);border:1px solid var(--line);transition:border-color .2s,transform .2s var(--ease)}
+.prototype-app .door:hover{border-color:var(--line-2);transform:translateY(-2px)}
+.prototype-app .door-main{background:linear-gradient(160deg,var(--coral-soft),var(--ink-2) 70%);border-color:var(--coral)}
+.prototype-app .door-top{display:flex;align-items:center;justify-content:space-between}
+.prototype-app .door .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--coral-soft);color:var(--coral)}
+.prototype-app .door b{font-size:18px;font-weight:700;margin-top:6px;color:var(--ivory)}
+.prototype-app .door>span:not(.door-top):not(.door-go){font-size:14px;color:var(--muted);line-height:1.45;font-weight:400}
+.prototype-app .door-price{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--ivory);color:var(--ink)}
+.prototype-app .door-price.free{background:var(--teal-soft);color:var(--teal)}
+.prototype-app .door-go{margin-top:6px;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--ivory-2)}
+.prototype-app .samples-label{margin:16px 0 8px;font-size:13px;color:var(--muted)}
+.prototype-app .how{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.prototype-app .how li{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:var(--r);background:var(--ink-2);border:1px solid var(--line)}
+.prototype-app .how .num{width:32px;height:32px;border-radius:10px;background:var(--coral);color:var(--pt-color-4);display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.prototype-app .how b{display:block;font-weight:600}
+.prototype-app .how li>span>span{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.prototype-app .person-spot{padding:22px;border-radius:var(--r-xl);background:var(--ink-2);border:1px solid var(--line-2)}
+.prototype-app .person-spot .h2{margin:6px 0 8px}
+.prototype-app .spot-list{list-style:none;padding:0;margin:16px 0 18px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.prototype-app .spot-list li{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ivory-2)}
+.prototype-app .spot-list .lucide{width:18px;height:18px;color:var(--coral);flex:none}
+.prototype-app .story{padding:20px;border-radius:var(--r-lg);background:var(--ink-2);border:1px solid var(--line);border-left:4px solid var(--amber)}
+.prototype-app .story p{margin:8px 0 0;line-height:1.6}
+.prototype-app .lesson{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--amber-soft);color:var(--ivory);font-weight:500;line-height:1.5}
+.prototype-app .lesson .lucide{width:18px;height:18px;color:var(--amber);flex:none;margin-top:2px}
+.prototype-app .reel-body .lesson{font-size:14px}
+.prototype-app .clue{display:flex;gap:8px;align-items:flex-start;margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--amber-soft);font-size:14px;line-height:1.5;color:var(--ivory)}
+.prototype-app .clue .lucide{width:16px;height:16px;color:var(--amber);flex:none;margin-top:2px}
+.prototype-app .clue b{font-weight:600}
+.prototype-app .ev .obs{display:block;font-weight:600}
+.prototype-app .verdict-plain{font-size:18px;font-weight:600;margin-top:6px}
+.prototype-app .source-row{align-items:flex-start}
+.prototype-app .source-row .ic,.prototype-app .row .ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--coral-soft);color:var(--coral);flex:none}
+.prototype-app .row .ic.warn{background:var(--amber-soft);color:var(--amber)}
+.prototype-app .row>span:not(.ic){display:flex;flex-direction:column;gap:2px}
+.prototype-app .row>span>b{font-size:15px;color:var(--ivory);font-weight:600}
+.prototype-app .source-row .from{font-size:12px;color:var(--muted-2)}
+.prototype-app .source-row.pending{opacity:.7}
+.prototype-app .soon{font-style:normal;font-size:11px;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--ink-3);color:var(--muted);vertical-align:middle}
+.prototype-app .back-link{margin:8px 0 0;padding:0}
+.prototype-app .person-cta{margin-top:22px}
+@media(min-width:768px){.prototype-app .doors{grid-template-columns:repeat(3,1fr)}.prototype-app .how{grid-template-columns:repeat(3,1fr)}.prototype-app .spot-list{grid-template-columns:repeat(4,auto);justify-content:start;gap:8px 22px}}
+.prototype-app .paper .clue{color:var(--paper-ink);background:rgba(226,168,75,.22)}
+.prototype-app .paper .clue .lucide{color:#9A6414}

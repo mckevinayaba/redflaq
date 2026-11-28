@@ -3,7 +3,15 @@ import { Control, Icon } from './controls';
 import { downloadEvidence } from './Evidence';
 import { inspectDocument } from './forensics/inspect';
 import { browserPdfReader } from './forensics/pdfReader';
+import { UNIVERSAL } from './forensics/countryPacks';
 import { METHOD_LABEL, type DocKind, type DocumentReport } from './forensics/types';
+
+type FeedbackChoice = 'right' | 'genuine' | 'fake';
+interface StoredFeedback { timestamp: string; state: string; kind: string; sha256prefix: string; feedback: FeedbackChoice; }
+const FB_KEY = 'rf2-doc-feedback';
+function loadFeedback(): StoredFeedback[] { try { return JSON.parse(localStorage.getItem(FB_KEY) ?? '[]'); } catch { return []; } }
+function saveFeedback(item: StoredFeedback) { try { const all = loadFeedback(); all.push(item); localStorage.setItem(FB_KEY, JSON.stringify(all.slice(-100))); } catch { /* storage unavailable */ } }
+function clearFeedback() { try { localStorage.removeItem(FB_KEY); } catch { /* storage unavailable */ } }
 
 const KINDS: [string, string, DocKind | undefined][] = [['auto', 'Work it out', undefined], ['pop', 'Proof of payment', 'proof_of_payment'], ['por', 'Proof of address', 'proof_of_residence']];
 const SAMPLES: [string, string][] = [
@@ -30,11 +38,18 @@ export default function DocumentCheck({ onBack, onRecover, notify }: { onBack: (
   const input = useRef<HTMLInputElement>(null);
   const [kind, setKind] = useState('auto'), [amount, setAmount] = useState(''), [name, setName] = useState('');
   const [busy, setBusy] = useState(false), [progress, setProgress] = useState(0), [report, setReport] = useState<DocumentReport | null>(null), [checked, setChecked] = useState<number[]>([]);
+  const [feedbackGiven, setFeedbackGiven] = useState<FeedbackChoice | null>(null);
+
+  function giveFeedback(r: DocumentReport, choice: FeedbackChoice) {
+    saveFeedback({ timestamp: new Date().toISOString(), state: r.state, kind: r.kind, sha256prefix: r.sha256.slice(0, 16), feedback: choice });
+    setFeedbackGiven(choice);
+  }
 
   async function check(bytes: Uint8Array, fileName: string, now?: Date) {
     if (bytes.length > 20 * 1024 * 1024) { notify('Choose a file smaller than 20 MB.'); return; }
     setBusy(true); setReport(null); setChecked([]); setProgress(0);
-    const work = inspectDocument({ bytes, fileName, claimedKind: KINDS.find((k) => k[0] === kind)?.[2], expectedAmount: amount.trim() || undefined, expectedName: name.trim() || undefined, now }, browserPdfReader);
+    setFeedbackGiven(null);
+    const work = inspectDocument({ bytes, fileName, claimedKind: KINDS.find((k) => k[0] === kind)?.[2], expectedAmount: amount.trim() || undefined, expectedName: name.trim() || undefined, now }, browserPdfReader, UNIVERSAL);
     for (let i = 1; i <= 4; i++) { await new Promise((r) => setTimeout(r, 350)); setProgress(i); }
     try { setReport(await work); } catch { notify('We could not open this file. Try the original PDF.'); }
     setBusy(false); window.scrollTo(0, 0);
@@ -66,7 +81,17 @@ export default function DocumentCheck({ onBack, onRecover, notify }: { onBack: (
       <div className="ev doc-file"><h4><Icon name="file-text"/>The file we checked</h4><dl><dt>Name</dt><dd>{r.fileName}</dd><dt>Type</dt><dd>{r.fileType}{r.pages ? ` · ${r.pages} page${r.pages > 1 ? 's' : ''}` : ''} · {size(r.sizeBytes)}</dd><dt>Fingerprint</dt><dd className="mono">{r.sha256.slice(0, 16)}…{r.sha256.slice(-8)}</dd></dl></div>
       <div className="paper-actions"><Control className="btn primary" onClick={() => download(r)}><Icon name="download"/>Download evidence card</Control><Control className="btn ghost" onClick={() => setReport(null)}><Icon name="file-search"/>Check another document</Control>{r.kind === 'proof_of_payment' && <Control className="btn ghost" onClick={onRecover}><Icon name="life-buoy"/>I already handed over. Help me now</Control>}</div>
       <p className="disclaimer">{r.limitations} Never treat a document as proof that money was paid. This is guidance, not a judgement of any person.</p>
-    </article><div className="feedback"><span>Was this useful?</span><Control onClick={() => notify('Thank you. Feedback is not sent or stored in this version.')}>Yes</Control><Control onClick={() => notify('Thank you. Feedback is not sent or stored in this version.')}>Not really</Control><Control onClick={onBack}>Back to Check</Control></div></section>;
+    </article>
+    <div className="feedback">
+      {feedbackGiven ? <span>Thank you. Feedback is stored on this device only and never sent anywhere.</span> : <>
+        <span>Was this result right?</span>
+        <Control onClick={() => giveFeedback(r, 'right')}>Yes</Control>
+        <Control onClick={() => giveFeedback(r, 'genuine')}>No, it was genuine</Control>
+        <Control onClick={() => giveFeedback(r, 'fake')}>No, it was fake</Control>
+      </>}
+      <Control onClick={onBack}>Back to Check</Control>
+      <Control className="link-btn" style={{fontSize:'12px',color:'var(--muted-2)'}} onClick={() => { clearFeedback(); notify('Feedback cleared from this device.'); }}>Clear saved feedback</Control>
+    </div></section>;
   }
 
   return <section className="page"><div className="hero"><p className="eyebrow">Document check</p><h1 className="h-display hero-title sub-title">Is this document real?</h1><p className="lede">Check a proof of payment, a proof of address, a payslip or a statement before you hand anything over.</p>

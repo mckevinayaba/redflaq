@@ -132,7 +132,8 @@
 :where(.prototype-app) .verdict{padding:28px 24px 24px;position:relative}
 :where(.prototype-app) .verdict.pause{background:var(--coral);color:var(--pt-color-4)}
 :where(.prototype-app) .verdict.stop{background:var(--pt-color-13);color:var(--pt-color-4)}
-:where(.prototype-app) .verdict.go{background:var(--teal-deep);color:var(--pt-color-4)}
+:where(.prototype-app) .verdict.go{background:var(--ink-2);color:var(--ivory);border:1px solid var(--line-2)}
+:where(.prototype-app) .verdict.care{background:var(--amber);color:var(--ink)}
 :where(.prototype-app) .verdict .eyebrow{color:var(--pt-color-14)}
 :where(.prototype-app) .verdict h2{font-family:var(--display);font-weight:500;font-size:34px;line-height:1;letter-spacing:0;margin-top:10px}
 :where(.prototype-app) .verdict p{margin-top:12px;font-size:16px;max-width:46ch;color:var(--pt-color-15)}
@@ -360,3 +361,13 @@ body.prototype-active .rf-contact-fab {display:none;}
 .prototype-app h4,.prototype-app h5 {font-family:var(--body);}
 .prototype-app .side-nav .nav-item,.prototype-app .sidebar > .nav-item {justify-content:flex-start;padding:0 14px;}
 @media(max-width:639px) { .prototype-app .composer-row {gap:6px;} .prototype-app .composer .tool {font-size:13px;padding:0 8px;} .prototype-app .composer .go {font-size:14px;padding:0 14px;min-height:48px;} }
+:where(.prototype-app) .mobile-search-btn{display:inline-flex}
+@media(min-width:768px){:where(.prototype-app) .mobile-search-btn{display:none}}
+:where(.prototype-app) .search-overlay{position:fixed;inset:0;z-index:200;background:var(--ink);display:flex;flex-direction:column;animation:rise .2s var(--ease) both}
+:where(.prototype-app) .search-overlay-head{display:flex;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 16px 12px;border-bottom:1px solid var(--line)}
+:where(.prototype-app) .search-overlay-form{flex:1;display:flex;align-items:center;gap:10px;background:var(--ink-3);border:1px solid var(--line-2);border-radius:999px;padding:0 14px;height:48px}
+:where(.prototype-app) .search-overlay-form input{flex:1;background:none;border:0;outline:none;font-size:16px;color:var(--ivory)}
+:where(.prototype-app) .search-overlay-form input::placeholder{color:var(--muted-2)}
+:where(.prototype-app) .search-overlay-results{flex:1;overflow-y:auto;padding-top:16px}
+:where(.prototype-app) .search-result-row{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;border-bottom:1px solid var(--line);text-align:left}
+:where(.prototype-app) .search-result-row:hover{background:var(--ink-2)}

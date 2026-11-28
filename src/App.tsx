@@ -21,12 +21,7 @@ import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 
 // Lazy loaded routes
-const HomePage = lazy(() => import("./pages/HomePage"));
 const PrototypeApp = lazy(() => import("./prototype/PrototypeApp"));
-const CheckPage = lazy(() => import("./pages/CheckPage"));
-const EvidenceCardPage = lazy(() => import("./pages/EvidenceCardPage"));
-const SignalsPage = lazy(() => import("./pages/SignalsPage"));
-const SafePage = lazy(() => import("./pages/SafePage"));
 const SearchForm = lazy(() => import("./pages/SearchFormHonest"));
 const Results = lazy(() => import("./pages/ResultsPageUpdated"));
 const AdminScraper = lazy(() => import("./pages/AdminScraper"));
@@ -67,7 +62,6 @@ const DomesticWorkerSafety = lazy(() => import("./pages/tools/DomesticWorkerSafe
 const RedFlagQuiz = lazy(() => import("./pages/tools/RedFlagQuiz"));
 const Blog = lazy(() => import("./pages/Blog"));
 const BlogArticle = lazy(() => import("./pages/BlogArticle"));
-const Signals = lazy(() => import("./pages/Signals"));
 const SignalArticle = lazy(() => import("./pages/SignalArticle"));
 const Partners = lazy(() => import("./pages/Partners"));
 const PartnersApply = lazy(() => import("./pages/PartnersApply"));

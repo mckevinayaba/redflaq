@@ -35,7 +35,7 @@ export async function inspectDocument(input: CheckInput, readPdf: PdfReader, pac
   } else {
     verified.push(`The file really is a ${TYPE_LABEL[sniffed]}, as its name says.`);
   }
-  verified.push(`We recorded a unique fingerprint of this exact file (SHA-256), so you can prove later which file you checked.`);
+  verified.push(`We saved a unique code for this exact file, so later you can show which file you checked.`);
 
   // 2. PDF inspection
   if (sniffed === 'pdf') {
@@ -67,7 +67,7 @@ export async function inspectDocument(input: CheckInput, readPdf: PdfReader, pac
       const issuerKind = kindGuess === 'proof_of_payment' || kindGuess === 'bank_statement' || kindGuess === 'payslip';
 
       for (const t of tools) {
-        if (t.category === 'ai_generator') add({ id: 'ai_tool', severity: 'strong', method: 'pdf_metadata', text: `The file metadata names ${t.name}. Banks, payroll systems and institutions do not produce documents with AI image generators.`, evidence: `${t.field}: ${t.value}` });
+        if (t.category === 'ai_generator') add({ id: 'ai_tool', severity: 'strong', method: 'pdf_metadata', text: `The hidden details inside the file name ${t.name}. Banks, payroll systems and institutions do not produce documents with AI image generators.`, evidence: `${t.field}: ${t.value}` });
         else if (t.category === 'design' || t.category === 'pdf_editor') add({ id: `tool_${t.name}`, severity: 'medium', method: 'pdf_metadata', text: `This file was saved with ${t.name}, a ${t.category === 'design' ? 'design' : 'PDF editing'} tool. Banks, payroll systems and institutions do not normally issue documents from tools like this. People also use them innocently, for example to compress or merge files, so this alone does not mean the document is fake.`, evidence: `${t.field}: ${t.value}` });
         else if (t.category === 'office') add({ id: `tool_${t.name}`, severity: issuerKind ? 'medium' : 'info', method: 'pdf_metadata', text: issuerKind ? `This file was made with ${t.name}, a word processor. Bank and payroll systems normally generate these documents directly, not in a word processor.` : `This file was made with ${t.name}. That is common for letters, leases, invoices and other documents prepared by hand.`, evidence: `${t.field}: ${t.value}` });
         else add({ id: 'tool_acrobat', severity: 'info', method: 'pdf_metadata', text: `The file was handled in ${t.name}. This is common and is not a warning on its own.`, evidence: `${t.field}: ${t.value}` });
@@ -82,9 +82,9 @@ export async function inspectDocument(input: CheckInput, readPdf: PdfReader, pac
         add({ id: 'id_changed', severity: 'info', method: 'pdf_structure', text: 'The file was saved more than once. This is common and is not a warning on its own.' });
       }
       if (st.hasSignature) add({ id: 'signed', severity: 'info', method: 'pdf_structure', text: 'The file contains a digital signature. We detected it but could not check that it is valid. Open it in Adobe Acrobat Reader to see the signature status.' });
-      if (st.hasJavascript) add({ id: 'javascript', severity: 'medium', method: 'pdf_structure', text: 'The file contains embedded scripts. Bank and municipal documents do not need scripts. Do not open it in a full PDF reader until you have checked the sender.' });
+      if (st.hasJavascript) add({ id: 'javascript', severity: 'medium', method: 'pdf_structure', text: 'The file has hidden computer code inside it. Bank and municipal documents do not need scripts. Do not open it in a full PDF reader until you have checked the sender.' });
       if (created && created.getTime() > now.getTime() + DAY) add({ id: 'created_future', severity: 'strong', method: 'pdf_metadata', text: `The file says it was created on ${fmtDate(created)}, which is in the future. Real systems do not do this; the device clock or the file was manipulated.`, evidence: String(info.CreationDate) });
-      if (!metadataSeen) add({ id: 'no_metadata', severity: 'info', method: 'pdf_metadata', text: 'The file has no information about the software that made it. Some systems strip this, and so do some people who edit files.' });
+      if (!metadataSeen) add({ id: 'no_metadata', severity: 'info', method: 'pdf_metadata', text: 'The file does not say which app made it. Some systems strip this, and so do some people who edit files.' });
       else if (!tools.length && (info.Producer || info.Creator)) add({ id: 'producer', severity: 'info', method: 'pdf_metadata', text: `The file was produced by "${info.Producer || info.Creator}". We do not hold a list of the exact software each bank or municipality uses, so this was not confirmed as genuine.`, evidence: `Producer: ${info.Producer ?? '-'}; Creator: ${info.Creator ?? '-'}` });
     }
   }
@@ -97,24 +97,24 @@ export async function inspectDocument(input: CheckInput, readPdf: PdfReader, pac
     metadataSeen = m.hasExif || !!m.software || !!m.creatorTool;
     const tools = detectTools({ Software: m.software, CreatorTool: m.creatorTool });
     for (const t of tools) {
-      if (t.category === 'ai_generator') add({ id: 'ai_tool', severity: 'strong', method: 'image_metadata', text: `The image metadata names ${t.name}. A real screenshot or bank document is not made by an AI generator.`, evidence: `${t.field}: ${t.value}` });
+      if (t.category === 'ai_generator') add({ id: 'ai_tool', severity: 'strong', method: 'image_metadata', text: `The hidden details inside the picture name ${t.name}. A real screenshot or bank document is not made by an AI generator.`, evidence: `${t.field}: ${t.value}` });
       else add({ id: `tool_${t.name}`, severity: 'medium', method: 'image_metadata', text: `This image was last saved with ${t.name}. Screenshots straight from a phone do not normally carry an editing tool's name. People also use editors innocently, for example to crop, so this alone does not mean it is fake.`, evidence: `${t.field}: ${t.value}` });
     }
-    if (m.aiGeneratedMarker) add({ id: 'ai_marker', severity: 'strong', method: 'provenance', text: 'The image carries a content credential that says it was made or altered with generative AI.' });
-    else if (m.hasC2pa) add({ id: 'c2pa', severity: 'info', method: 'provenance', text: 'The image carries content credentials (C2PA). We detected them but did not validate them yet.' });
+    if (m.aiGeneratedMarker) add({ id: 'ai_marker', severity: 'strong', method: 'provenance', text: 'The picture has a label that says it was made or changed with AI.' });
+    else if (m.hasC2pa) add({ id: 'c2pa', severity: 'info', method: 'provenance', text: 'The picture has a label that says how it was made (called C2PA). We saw it but could not check it yet.' });
     if (m.dateTime && /^\d{4}:\d{2}:\d{2}/.test(m.dateTime)) {
       const d = new Date(m.dateTime.replace(/^(\d{4}):(\d{2}):(\d{2})/, '$1-$2-$3').replace(' ', 'T') + 'Z');
       if (!isNaN(d.getTime()) && d.getTime() > now.getTime() + DAY) add({ id: 'image_future', severity: 'strong', method: 'image_metadata', text: `The image says it was saved on ${fmtDate(d)}, which is in the future.`, evidence: m.dateTime });
     }
     if (!metadataSeen) add({ id: 'no_exif', severity: 'info', method: 'image_metadata', text: 'The image has no camera or editing information. That is normal for screenshots and for images sent through WhatsApp, which removes it.' });
-    else if (!tools.length && (m.make || m.software)) add({ id: 'image_source', severity: 'info', method: 'image_metadata', text: `The image metadata mentions ${[m.make, m.model, m.software].filter(Boolean).join(' ')}. No editing tool was named.` });
+    else if (!tools.length && (m.make || m.software)) add({ id: 'image_source', severity: 'info', method: 'image_metadata', text: `The hidden details inside the picture mention ${[m.make, m.model, m.software].filter(Boolean).join(' ')}. No editing tool was named.` });
   }
 
   // 4. Content checks on extracted text
   let kind: DocKind = input.claimedKind ?? (text ? classifyKind(text, fileName) : classifyKind('', fileName));
   const hasText = text.replace(/\s/g, '').length > 20;
   if (sniffed === 'pdf' && readable && !hasText) add({ id: 'no_text', severity: 'info', method: 'text_consistency', text: 'This PDF has no readable text. It is probably a scan or a photo saved as PDF, so we could only check the file itself, not what it says.' });
-  if (isImage) add({ id: 'image_text', severity: 'info', method: 'text_consistency', text: 'Reading the words inside images needs the AI engine, which is not switched on in this version. We checked the file itself only.' });
+  if (isImage) add({ id: 'image_text', severity: 'info', method: 'text_consistency', text: 'We cannot read the words inside a picture yet. We only checked the file itself.' });
 
   if (hasText) {
     const dates = findDates(text);

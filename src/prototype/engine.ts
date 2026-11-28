@@ -1,37 +1,39 @@
+/** Each rule has: what we saw (obs), why it matters in plain words (clue) and what to do (act). */
 export const RULES = [
   {id:'pop', w:3, re:/(proof of payment|\bpop\b|made the payment|payment (has been )?sent|take \d+ ?(hours|hrs) to reflect|check your (bank|email))/i,
-    obs:'Claims a payment was made before money has cleared', act:'Open your own banking app and confirm the money has cleared before you hand anything over. A screenshot or email is not money.'},
+    obs:'They say they already paid you.', clue:'Fake payment slips are easy to make on a phone. "It will show in 24 hours" is what people say when there is no money.', act:'Open your own bank app. If the money is not there, do not hand anything over.'},
   {id:'upfront', w:3, re:/(deposit|pay (first|upfront|before)|holding fee|admin fee|application fee|training (and uniform )?fee|uniform fee|registration fee)/i,
-    obs:'Asks for money before you see or receive anything', act:'Do not pay a deposit or fee before you have seen the item, the property or a signed offer in person.'},
+    obs:'They want money before you get anything.', clue:'Once you pay first, nothing protects you any more. This is the most common trick.', act:'Do not pay a deposit or a fee until you have seen the item, the place or a signed job offer in person.'},
   {id:'urgent', w:2, re:/(urgent|today|asap|right now|many (people|buyers) (are )?interested|first come|last chance|relocating tomorrow|by today|kindly pay)/i,
-    obs:'Creates time pressure', act:'Slow down. A genuine seller, landlord or employer will still be there tomorrow.'},
+    obs:'They are rushing you.', clue:'Scammers rush you so you do not have time to think or to ask someone.', act:'Slow down. If the deal is real, it will still be there tomorrow.'},
   {id:'offplatform', w:2, re:/(whatsapp me|my other number|move to whatsapp|telegram|text me on)/i,
-    obs:'Moves the conversation off the platform', act:'Keep the conversation on the platform where the listing is. It keeps a record and protects you if you report.'},
+    obs:'They want to move to another app or number.', clue:'On the site where you found the advert there is a record and a way to report them. On a private chat there is not.', act:'Keep talking on the site where you found the advert.'},
   {id:'irreversible', w:2, re:/(payshap|e-?wallet|cash ?send|instant money|voucher|crypto|usdt|bitcoin)/i,
-    obs:'Requests a payment method that is hard to reverse', act:'Instant and cash-send payments are usually irreversible. Only pay this way once you have the item or have verified the person.'},
+    obs:'They want a payment you cannot get back.', clue:'PayShap, eWallet, cash-send, vouchers and crypto arrive at once. After you send, the bank usually cannot get the money back.', act:'Only pay this way after the item is in your hands, or after you have checked the person.'},
   {id:'courier', w:2, re:/(courier|paxi|delivery fee|my driver|send a driver)/i,
-    obs:'Avoids a face-to-face handover', act:'Prefer an in-person handover in a busy public place, or use a platform with buyer protection.'},
+    obs:'They do not want to meet face to face.', clue:'With a "driver" or a "courier" you never see who you are really dealing with.', act:'Meet in person in a busy public place, or use a site that protects buyers.'},
   {id:'remote', w:2, re:/(overseas|out of (the )?country|abroad|can'?t do a viewing|no viewing|deployed)/i,
-    obs:'Says they cannot meet or show the property', act:'Insist on a viewing in person or by live video with the agent present. Check the agent with the PPRA.'},
+    obs:'They say they are far away and cannot meet.', clue:'"I am overseas" is the most common story in rental and romance scams.', act:'Go and see the place, or ask for a live video call with the agent there. Check the agent with the PPRA, the board that registers property agents.'},
   {id:'bankchange', w:3, re:/(bank(ing)? details (have )?changed|new account number|changed (our )?bank|update (the|our) account)/i,
-    obs:'Announces changed banking details', act:'Call the supplier on a number you already have on file, not the one in this message, before paying into a new account.'},
+    obs:'They say their bank details changed.', clue:'Criminals break into email accounts and send "new bank details" so your money goes to them.', act:'Phone the supplier on the number you already had, not a number in this message, before you pay.'},
   {id:'otp', w:4, re:/(\botp\b|one[- ]time pin|verification code)/i,
-    obs:'Asks for a one-time PIN or code', act:'Never share an OTP. No bank, courier or platform will ask you for it.'},
+    obs:'They want a PIN or code that was sent to you.', clue:'That code (an OTP) is the key to your bank account or WhatsApp. Whoever has it can get in.', act:'Never share an OTP with anyone. No bank, courier or shop will ever ask you for it.'},
   {id:'link', w:1, re:/(https?:\/\/|bit\.ly|tinyurl|wa\.me)/i,
-    obs:'Contains a link RedFlaq has not opened', act:'Do not tap the link. Go to the official website or app directly.'},
+    obs:'There is a link in the message.', clue:'Links can open fake bank or delivery pages that steal your details. RedFlaq did not open it.', act:'Do not tap the link. Open the official app, or type the website yourself.'},
   {id:'overpay', w:3, re:/(overpaid|sent too much|refund the difference|pay (back )?the difference)/i,
-    obs:'Claims an overpayment and wants a refund', act:'This is a classic overpayment scam. Refund nothing until the full amount has cleared in your own account.'}
+    obs:'They say they paid too much and want some back.', clue:'Usually there was never any money. If you send back the "extra", you lose your own money.', act:'Send nothing back until the full amount is in your own bank account and has cleared.'}
 ];
 
+const VERIFY = "Check the person's public records with RedFlaq, and confirm what they told you without using their number or their link";
 export const CATS = {
-  pay:{name:'Buying from a stranger', unknown:['Whether the seller owns the item','Whether the item exists and works','Whether the account you would pay belongs to the seller'], verify:'Use the confidential RedFlaq public-record check and independently confirm their claims'},
-  receive:{name:'Accepting a payment', unknown:['Whether the money has actually cleared','Whether the proof of payment is genuine','Who is collecting the item'], verify:'Use the confidential RedFlaq public-record check and independently confirm their claims'},
-  rent:{name:'Renting a place', unknown:['Whether the person owns or manages the property','Whether the agent is registered','Whether the listing is copied from elsewhere'], verify:'Use the confidential RedFlaq public-record check and independently confirm their claims'},
-  hire:{name:'Hiring someone', unknown:['Whether the person is who they say they are','Whether references are genuine','Whether they are qualified'], verify:'Use the confidential RedFlaq public-record check and independently confirm their claims'},
-  meet:{name:'Meeting someone', unknown:['Whether the person is who they say they are','Whether the meeting place is safe'], verify:'Use the confidential RedFlaq public-record check and independently confirm their claims'},
-  job:{name:'Accepting a job', unknown:['Whether the company is real','Whether the recruiter works for it','Whether the role exists'], verify:'Use the confidential RedFlaq public-record check and independently confirm their claims'},
-  business:{name:'Business payment', unknown:['Whether the supplier actually changed banks','Whether the message came from the supplier'], verify:'Use the confidential RedFlaq public-record check and independently confirm their claims'},
-  general:{name:'General check', unknown:['Who sent this','Whether the claims in the message are true'], verify:'Use the confidential RedFlaq public-record check and independently confirm their claims'}
+  pay:{name:'Buying from a stranger', unknown:['If the seller really owns the item','If the item exists and works','If the bank account belongs to the seller'], verify:VERIFY},
+  receive:{name:'Someone says they paid you', unknown:['If the money is really in your account','If the payment slip is real','Who is coming to collect'], verify:VERIFY},
+  rent:{name:'Renting a place', unknown:['If this person owns or manages the place','If the agent is registered','If the advert was copied from somewhere else'], verify:VERIFY},
+  hire:{name:'Hiring someone', unknown:['If the person is who they say they are','If their references are real','If they can really do the work'], verify:VERIFY},
+  meet:{name:'Meeting a stranger', unknown:['If the person is who they say they are','If the meeting place is safe'], verify:VERIFY},
+  job:{name:'A job offer', unknown:['If the company is real','If the person works for that company','If the job exists'], verify:VERIFY},
+  business:{name:'A business payment', unknown:['If the supplier really changed banks','If the message really came from the supplier'], verify:VERIFY},
+  general:{name:'A message', unknown:['Who really sent this','If what they say is true'], verify:VERIFY}
 };
 
 export function guessIntent(t: string){
@@ -50,9 +52,9 @@ export function analyse(text: string, intent?: string){
   const score = hits.reduce((a,x)=>a+x.r.w,0);
   const cat = CATS[intent] ? intent : guessIntent(text);
   let verdict;
-  if(score>=8) verdict={cls:'stop', label:'Stop. Do not continue.', why:'Multiple known fraud patterns were detected at the same time.'};
-  else if(score>=3) verdict={cls:'pause', label:"Pause. Don't pay yet.", why:'Some signals here need checking before you send money or hand anything over.'};
-  else verdict={cls:'go', label:'No known pattern. Still verify.', why:'RedFlaq did not find a known scam pattern. That does not mean this is safe; complete the checks below.'};
+  if(score>=8) verdict={cls:'stop', label:'Stop and verify', plain:'Do not pay or hand over anything yet.', why:'We found several tricks that scammers use, all in one message.'};
+  else if(score>=3) verdict={cls:'pause', label:'Pause and check', plain:'Check this before you pay or hand anything over.', why:'We found something that scammers often use.'};
+  else verdict={cls:'go', label:'No known warning patterns identified', plain:'We did not find a known trick. That does not mean it is safe.', why:'Still do the checks below before you pay or meet.'};
   return {text, cat, catName:CATS[cat].name, hits, score, verdict, at:new Date()};
 }
 

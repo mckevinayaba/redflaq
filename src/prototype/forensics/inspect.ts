@@ -122,6 +122,15 @@ export async function inspectDocument(input: CheckInput, readPdf: PdfReader, pac
     const banks = findBanks(text, pack);
     if (banks.length) add({ id: 'bank_named', severity: 'info', method: 'text_consistency', text: `The document names ${banks.join(', ')}. Anyone can type a bank's name, so this does not confirm the bank issued it.` });
 
+    // Invoice presented as proof of payment: strong warning.
+    if (input.claimedKind === 'proof_of_payment' && classifyKind(text, fileName) === 'invoice') {
+      const hasPaymentConfirmation = /amount paid|transfer(?:red)? successful|payment (?:successful|confirmed|received)|paid in full|receipt of payment/i.test(text);
+      if (!hasPaymentConfirmation) {
+        add({ id: 'invoice_not_payment', severity: 'strong', method: 'text_consistency', text: 'This looks like an invoice, not a proof of payment. An invoice shows what someone owes. It does not confirm that money was paid. Ask for a proof of payment downloaded from their banking app instead.' });
+        kind = 'invoice';
+      }
+    }
+
     if (kind === 'proof_of_payment') {
       const future = docDates.filter((d) => d.date.getTime() > now.getTime() + DAY);
       if (future.length) add({ id: 'future_date', severity: 'strong', method: 'text_consistency', text: `The payment date on the document (${future[0].raw}) is in the future. A future-dated or scheduled payment has not been paid yet and can be cancelled.`, evidence: future.map((d) => d.raw).join(', ') });
@@ -168,6 +177,7 @@ export async function inspectDocument(input: CheckInput, readPdf: PdfReader, pac
   const unknown: string[] = [];
   if (kind === 'proof_of_payment' || kind === 'bank_statement') unknown.push('Whether the money has actually arrived. No document, screenshot or SMS can confirm that. Only your own banking app can.');
   if (kind === 'proof_of_residence') unknown.push('Whether this person actually lives at this address. A real address on a real bill does not prove that.');
+  if (kind === 'invoice') unknown.push('Whether this invoice has been paid. An invoice shows what is owed, not what has been paid.');
   unknown.push('Whether the named bank, municipality or company really issued this document.');
   unknown.push('Who created or sent this file.');
   unknown.push('A forgery made from scratch can pass every check here. A clean result is not a guarantee.');
@@ -177,6 +187,7 @@ export async function inspectDocument(input: CheckInput, readPdf: PdfReader, pac
   if (kind === 'proof_of_payment') nextSteps.push('Do not hand over goods, keys or services until the money shows as available, even if the person is in a hurry.');
   if (kind === 'proof_of_residence') nextSteps.push('Ask for a second, different document for the same address, or contact the issuer using a number you found yourself.');
   if (kind === 'payslip') nextSteps.push("Call the employer on a number you found yourself, not the one on the payslip, and confirm the person's employment.");
+  if (kind === 'invoice') nextSteps.push('Ask for a proof of payment from their bank, not an invoice. A banking app proof of payment shows the deduction from their account.');
   if (state === 'stop') nextSteps.push(pack.reportStep);
   if (state === 'insufficient') nextSteps.push('Ask the sender for the original PDF downloaded from their banking app or the issuer, not a screenshot or a forwarded copy.');
 

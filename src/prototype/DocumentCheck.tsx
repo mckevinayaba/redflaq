@@ -13,7 +13,14 @@ function loadFeedback(): StoredFeedback[] { try { return JSON.parse(localStorage
 function saveFeedback(item: StoredFeedback) { try { const all = loadFeedback(); all.push(item); localStorage.setItem(FB_KEY, JSON.stringify(all.slice(-100))); } catch { /* storage unavailable */ } }
 function clearFeedback() { try { localStorage.removeItem(FB_KEY); } catch { /* storage unavailable */ } }
 
-const KINDS: [string, string, DocKind | undefined][] = [['auto', 'Work it out', undefined], ['pop', 'Proof of payment', 'proof_of_payment'], ['por', 'Proof of address', 'proof_of_residence']];
+// [id, chip label, DocKind to pass to engine, intent description for evidence card]
+const KINDS: [string, string, DocKind | undefined, string][] = [
+  ['auto',    'Work it out',           undefined,            'Document check'],
+  ['pop',     'That a payment was made', 'proof_of_payment', 'Presented as proof of payment'],
+  ['por',     'Who lives at an address','proof_of_residence','Presented as proof of address'],
+  ['payslip', 'Income or employment',  'payslip',            'Presented as proof of income'],
+  ['inv',     'An invoice or bill',    'invoice',            'Checked as an invoice or bill'],
+];
 const SAMPLES: [string, string][] = [
   ['pop_genuine_fnb.pdf', 'Clean proof of payment'],
   ['pop_edited_ilovepdf.pdf', 'Edited proof of payment'],
@@ -39,6 +46,7 @@ export default function DocumentCheck({ onBack, onRecover, notify }: { onBack: (
   const [kind, setKind] = useState('auto'), [amount, setAmount] = useState(''), [name, setName] = useState('');
   const [busy, setBusy] = useState(false), [progress, setProgress] = useState(0), [report, setReport] = useState<DocumentReport | null>(null), [checked, setChecked] = useState<number[]>([]);
   const [feedbackGiven, setFeedbackGiven] = useState<FeedbackChoice | null>(null);
+  const [intentLabel, setIntentLabel] = useState('Document check');
 
   function giveFeedback(r: DocumentReport, choice: FeedbackChoice) {
     saveFeedback({ timestamp: new Date().toISOString(), state: r.state, kind: r.kind, sha256prefix: r.sha256.slice(0, 16), feedback: choice });
@@ -49,7 +57,9 @@ export default function DocumentCheck({ onBack, onRecover, notify }: { onBack: (
     if (bytes.length > 20 * 1024 * 1024) { notify('Choose a file smaller than 20 MB.'); return; }
     setBusy(true); setReport(null); setChecked([]); setProgress(0);
     setFeedbackGiven(null);
-    const work = inspectDocument({ bytes, fileName, claimedKind: KINDS.find((k) => k[0] === kind)?.[2], expectedAmount: amount.trim() || undefined, expectedName: name.trim() || undefined, now }, browserPdfReader, UNIVERSAL);
+    const selectedKind = KINDS.find((k) => k[0] === kind);
+    setIntentLabel(selectedKind?.[3] ?? 'Document check');
+    const work = inspectDocument({ bytes, fileName, claimedKind: selectedKind?.[2], expectedAmount: amount.trim() || undefined, expectedName: name.trim() || undefined, now }, browserPdfReader, UNIVERSAL);
     for (let i = 1; i <= 4; i++) { await new Promise((r) => setTimeout(r, 350)); setProgress(i); }
     try { setReport(await work); } catch { notify('We could not open this file. Try the original PDF.'); }
     setBusy(false); window.scrollTo(0, 0);
@@ -73,7 +83,7 @@ export default function DocumentCheck({ onBack, onRecover, notify }: { onBack: (
   if (report) {
     const r = report;
     return <section className="page"><article className="paper" aria-labelledby="dh">
-      <div className={`verdict ${CLS[r.state]}`}><p className="eyebrow">RedFlaq evidence card · {r.kindLabel}</p><h2 id="dh">{r.stateLabel}</h2><p>{SUMMARY[r.state]}</p><div className="ctx"><span>{r.engineLabel.split('.')[0]}</span><span>File stayed on this device</span><span>Checked {new Date(r.checkedAt).toLocaleTimeString('en-ZA', { hour: '2-digit', minute: '2-digit' })}</span></div></div>
+      <div className={`verdict ${CLS[r.state]}`}><p className="eyebrow">RedFlaq evidence card · {intentLabel !== 'Document check' ? intentLabel : r.kindLabel}</p><h2 id="dh">{r.stateLabel}</h2><p>{SUMMARY[r.state]}</p><div className="ctx"><span>{r.engineLabel.split('.')[0]}</span><span>File stayed on this device</span><span>Checked {new Date(r.checkedAt).toLocaleTimeString('en-ZA', { hour: '2-digit', minute: '2-digit' })}</span></div></div>
       <div className="ev"><h4><Icon name="eye"/>What we noticed</h4><ul>{r.noticed.length ? r.noticed.map((n) => <li key={n.id}><span className={`k ${n.severity === 'strong' ? 'red' : n.severity === 'medium' ? 'amber' : 'grey'}`}/><span>{n.text}<span className="prov">{METHOD_LABEL[n.method]}{n.evidence ? ` · ${n.evidence}` : ''}</span></span></li>) : <li><span className="k grey"/><span>No known warning patterns in this file.</span></li>}</ul></div>
       <div className="ev"><h4><Icon name="badge-check"/>What was verified</h4><ul>{r.verified.map((v) => <li key={v}><span className="k green"/><span>{v}</span></li>)}<li><span className="k grey"/><span>Nothing about the payment, the issuer or the person was verified.<span className="prov">RedFlaq only marks something as verified when it is confirmed directly, not from what a document says.</span></span></li></ul></div>
       <div className="ev"><h4><Icon name="circle-help"/>Still unknown</h4><ul>{r.unknown.map((u) => <li key={u}><span className="k grey"/><span>{u}</span></li>)}</ul></div>
@@ -96,9 +106,9 @@ export default function DocumentCheck({ onBack, onRecover, notify }: { onBack: (
 
   return <section className="page"><div className="hero"><p className="eyebrow">Document check</p><h1 className="h-display hero-title sub-title">Is this document real?</h1><p className="lede">Check a proof of payment, a proof of address, a payslip or a statement before you hand anything over.</p>
     <div className="composer doc-composer">
-      <p className="eyebrow">What is it?</p>
+      <p className="eyebrow">What is this meant to prove?</p>
       <div className="chips doc-kinds" role="radiogroup" aria-label="Document type">{KINDS.map(([id, label]) => <Control key={id} role="radio" aria-checked={kind === id} className={`chip ${kind === id ? 'on' : ''}`} onClick={() => setKind(id)}>{label}</Control>)}</div>
-      <div className="doc-fields"><div className="field"><label htmlFor="doc-amount">Amount you were told was paid (optional)</label><input id="doc-amount" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="For example 6500"/></div><div className="field"><label htmlFor="doc-name">Name that should be on it (optional)</label><input id="doc-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="For example Thabo Mokoena"/></div></div>
+      <div className="doc-fields"><div className="field"><label htmlFor="doc-amount">{kind === 'inv' ? 'Amount shown on the invoice (optional)' : 'Amount you were told was paid (optional)'}</label><input id="doc-amount" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="For example 6500"/></div><div className="field"><label htmlFor="doc-name">Name that should be on it (optional)</label><input id="doc-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="For example Thabo Mokoena"/></div></div>
       <input ref={input} type="file" hidden accept="application/pdf,image/png,image/jpeg,image/webp,image/heic,.pdf,.heic" aria-label="Choose a document" onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f); e.target.value = ''; }}/>
       <Control className="btn coral full doc-pick" onClick={() => input.current?.click()}><Icon name="file-search"/>Choose a document to check</Control>
     </div>

@@ -1,6 +1,6 @@
 # Product constitution
-- `REDFLAQ_PRODUCT_CONSTITUTION.md` is the permanent product specification. Read it before any change; it overrides this file where they conflict. Keep its capability matrix current.
-- "Preserve R99 Yoco checks" means preserving historical payments, receipts and entitlements, not selling new per-check consumer checks (constitution section 10).
+- `REDFLAQ_PRODUCT_CONSTITUTION.md` is the permanent product specification. Read it before any change; it overrides this file where they conflict. Keep `docs/CAPABILITY_MATRIX.md` current.
+- "Preserve R99 Yoco checks" means preserving historical payments, receipts and entitlements, not selling new per-check consumer checks (constitution section 14).
 
 # Architecture rules
 - Keep the prototype experience in src/prototype with scoped styles so existing account, payment, journal and admin workflows remain intact.

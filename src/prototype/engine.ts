@@ -50,7 +50,7 @@ export function analyse(text: string, intent?: string){
   const score = hits.reduce((a,x)=>a+x.r.w,0);
   const cat = CATS[intent] ? intent : guessIntent(text);
   let verdict;
-  if(score>=8) verdict={cls:'stop', label:'Stop. Do not continue.', why:'This message matches several patterns seen in South African scams at the same time.'};
+  if(score>=8) verdict={cls:'stop', label:'Stop. Do not continue.', why:'Multiple known fraud patterns were detected at the same time.'};
   else if(score>=3) verdict={cls:'pause', label:"Pause. Don't pay yet.", why:'Some signals here need checking before you send money or hand anything over.'};
   else verdict={cls:'go', label:'No known pattern. Still verify.', why:'RedFlaq did not find a known scam pattern. That does not mean this is safe; complete the checks below.'};
   return {text, cat, catName:CATS[cat].name, hits, score, verdict, at:new Date()};

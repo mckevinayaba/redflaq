@@ -41,7 +41,7 @@ export default function DocumentCheck({ onBack, onRecover, notify }: { onBack: (
   }
   async function onFile(file: File) { check(new Uint8Array(await file.arrayBuffer()), file.name); }
   async function sample(file: string) {
-    try { const res = await fetch(`/samples/documents/${file}`); if (!res.ok) throw new Error(); check(new Uint8Array(await res.arrayBuffer()), file, SAMPLE_DAY); } catch { notify('Sample unavailable offline.'); }
+    try { const res = await fetch(`${import.meta.env.BASE_URL}samples/documents/${file}`); if (!res.ok) throw new Error(); check(new Uint8Array(await res.arrayBuffer()), file, SAMPLE_DAY); } catch { notify('Sample unavailable offline.'); }
   }
   function download(r: DocumentReport) {
     downloadEvidence([

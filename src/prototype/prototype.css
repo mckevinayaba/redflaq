@@ -371,3 +371,18 @@ body.prototype-active .rf-contact-fab {display:none;}
 :where(.prototype-app) .search-overlay-results{flex:1;overflow-y:auto;padding-top:16px}
 :where(.prototype-app) .search-result-row{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;border-bottom:1px solid var(--line);text-align:left}
 :where(.prototype-app) .search-result-row:hover{background:var(--ink-2)}
+/* Document Check (additive, uses existing tokens) */
+:where(.prototype-app) .k.amber{background:var(--amber)}
+.prototype-app .doc-composer{display:grid;gap:10px}
+.prototype-app .doc-kinds{position:static;padding:0;margin:0;background:none;border:0;flex-wrap:wrap}
+.prototype-app .doc-fields{display:grid;gap:0}
+.prototype-app .doc-fields .field{margin-top:8px}
+.prototype-app .doc-pick{margin-top:10px}
+.prototype-app .doc-samples{flex-wrap:wrap}
+.prototype-app .doc-private,.prototype-app .doc-limit{display:flex;gap:8px;align-items:flex-start;margin-top:16px}
+.prototype-app .doc-private svg{width:16px;height:16px;flex:none;margin-top:2px}
+.prototype-app .doc-file dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:14px}
+.prototype-app .doc-file dt{color:var(--pt-color-21)}
+.prototype-app .doc-file dd{word-break:break-all}
+.prototype-app .doc-file .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+@media(min-width:640px){.prototype-app .doc-fields{grid-template-columns:1fr 1fr;gap:12px}}

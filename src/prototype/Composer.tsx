@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { Control, Icon } from './controls';
 import { INTENTS, SAMPLES } from './data';
 
-export default function Composer({text,intent,onText,onRun,onImage,onVoice,recording}:{text:string;intent:string|null;onText:(v:string)=>void;onRun:(text:string,intent?:string)=>void;onImage:(file:File)=>void;onVoice:()=>void;recording:boolean}) {
+export default function Composer({text,intent,onText,onRun,onImage,onVoice,onDocument,recording}:{text:string;intent:string|null;onText:(v:string)=>void;onRun:(text:string,intent?:string)=>void;onImage:(file:File)=>void;onVoice:()=>void;onDocument:()=>void;recording:boolean}) {
   const input=useRef<HTMLInputElement>(null);
   const selected=INTENTS.find(i=>i.id===intent);
   return <>
@@ -13,6 +13,7 @@ export default function Composer({text,intent,onText,onRun,onImage,onVoice,recor
       <input ref={input} type="file" hidden accept="image/png,image/jpeg,image/webp" aria-label="Upload screenshot" onChange={e=>{const file=e.target.files?.[0];if(file)onImage(file);e.target.value='';}} />
       <div className="composer-row">
         <Control type="button" className="tool" onClick={()=>input.current?.click()}><Icon name="image"/>Screenshot</Control>
+        <Control type="button" className="tool" onClick={onDocument}><Icon name="file-search"/>Document</Control>
         <Control type="button" className="tool" onClick={onVoice}><Icon name="mic"/>{recording?'Stop recording':'Voice note'}</Control>
         <Control type="submit" className="go"><Icon name="scan-search"/>Check it</Control>
       </div>

@@ -1,0 +1,3 @@
+.demo-shell{max-width:720px;margin:0 auto;padding-bottom:40px}
+.demo-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.demo-badge{font-size:12px;font-weight:600;padding:6px 10px;border-radius:999px;border:1px solid var(--line-2);color:var(--ivory-2)}

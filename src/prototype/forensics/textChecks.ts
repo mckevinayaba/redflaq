@@ -12,9 +12,13 @@ const KIND_RULES: [DocKind, RegExp[]][] = [
 
 export function classifyKind(text: string, fileName = ''): DocKind {
   const hay = `${text}\n${fileName.replace(/[_-]/g, ' ')}`;
+  // Score each kind against the combined text + filename.
+  // Invoices often contain billing addresses which inflate proof_of_residence scores,
+  // so when the filename strongly suggests an invoice we add a tie-breaking bonus.
   let best: DocKind = 'unknown', bestScore = 0;
   for (const [kind, rules] of KIND_RULES) {
-    const score = rules.reduce((n, r) => n + (r.test(hay) ? 1 : 0), 0);
+    let score = rules.reduce((n, r) => n + (r.test(hay) ? 1 : 0), 0);
+    if (kind === 'invoice' && /\binvoice\b/i.test(fileName)) score += 2;
     if (score > bestScore) { best = kind; bestScore = score; }
   }
   return best;

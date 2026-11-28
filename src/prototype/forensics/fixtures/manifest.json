@@ -1,0 +1,206 @@
+[
+  {
+    "file": "pop_genuine_fnb.pdf",
+    "truth": "genuine",
+    "expected": "none_found",
+    "category": "Proof of payment",
+    "note": "Clean, consistent, recent payment notification.",
+    "input": {}
+  },
+  {
+    "file": "pop_genuine_capitec.pdf",
+    "truth": "genuine",
+    "expected": "none_found",
+    "category": "Proof of payment",
+    "note": "Clean, different producer.",
+    "input": {}
+  },
+  {
+    "file": "pop_genuine_standardbank_fee.pdf",
+    "truth": "genuine",
+    "expected": "none_found",
+    "category": "Proof of payment",
+    "note": "Includes a separate fee amount, which must not count as a mismatch.",
+    "input": {}
+  },
+  {
+    "file": "pop_genuine_amount_entered.pdf",
+    "truth": "genuine",
+    "expected": "none_found",
+    "category": "Proof of payment",
+    "note": "User enters the correct amount (6500).",
+    "input": {
+      "expectedAmount": "6500"
+    }
+  },
+  {
+    "file": "pop_canva.pdf",
+    "truth": "tampered",
+    "expected": "pause",
+    "category": "Proof of payment",
+    "note": "Rebuilt in Canva. Editor alone gives Pause, never Stop.",
+    "input": {}
+  },
+  {
+    "file": "pop_edited_ilovepdf.pdf",
+    "truth": "tampered",
+    "expected": "stop",
+    "category": "Proof of payment",
+    "note": "Genuine file edited: amount changed and saved on top with iLovePDF.",
+    "input": {}
+  },
+  {
+    "file": "pop_future_dated.pdf",
+    "truth": "tampered",
+    "expected": "stop",
+    "category": "Proof of payment",
+    "note": "Future-dated payment: has not been paid yet and can be cancelled.",
+    "input": {}
+  },
+  {
+    "file": "pop_scheduled.pdf",
+    "truth": "tampered",
+    "expected": "pause",
+    "category": "Proof of payment",
+    "note": "Status says scheduled, so the money may never arrive.",
+    "input": {}
+  },
+  {
+    "file": "pop_amount_mismatch.pdf",
+    "truth": "tampered",
+    "expected": "pause",
+    "category": "Proof of payment",
+    "note": "Two different payment amounts on one document.",
+    "input": {}
+  },
+  {
+    "file": "pop_word.pdf",
+    "truth": "tampered",
+    "expected": "pause",
+    "category": "Proof of payment",
+    "note": "A bank confirmation typed up in Word.",
+    "input": {}
+  },
+  {
+    "file": "pop_photoshop_pending.pdf",
+    "truth": "tampered",
+    "expected": "stop",
+    "category": "Proof of payment",
+    "note": "Two warning signs together: Photoshop and pending.",
+    "input": {}
+  },
+  {
+    "file": "pop_wrong_amount_entered.pdf",
+    "truth": "tampered",
+    "expected": "pause",
+    "category": "Proof of payment",
+    "note": "Document is clean but shows R6,500 while the buyer promised R8,000.",
+    "input": {
+      "expectedAmount": "8000"
+    }
+  },
+  {
+    "file": "pop_renamed_image.pdf",
+    "truth": "tampered",
+    "expected": "stop",
+    "category": "Proof of payment",
+    "note": "A photo renamed to look like a PDF.",
+    "input": {}
+  },
+  {
+    "file": "pop_forgery_clean.pdf",
+    "truth": "tampered",
+    "expected": "none_found",
+    "category": "Known limits",
+    "note": "KNOWN LIMIT: forged from scratch with clean metadata. File checks cannot catch this; only the bank app can.",
+    "input": {}
+  },
+  {
+    "file": "pop_genuine_annotated.pdf",
+    "truth": "genuine",
+    "expected": "pause",
+    "category": "Known limits",
+    "note": "KNOWN LIMIT: genuine file innocently re-saved. We expect a Pause here; this counts as a false alarm.",
+    "input": {}
+  },
+  {
+    "file": "por_genuine_municipal.pdf",
+    "truth": "genuine",
+    "expected": "none_found",
+    "category": "Proof of residence",
+    "note": "Recent statement. The future due date must not be flagged.",
+    "input": {}
+  },
+  {
+    "file": "por_genuine_lease_word.pdf",
+    "truth": "genuine",
+    "expected": "none_found",
+    "category": "Proof of residence",
+    "note": "Lease written in Word: normal for leases, must not be flagged.",
+    "input": {}
+  },
+  {
+    "file": "por_stale.pdf",
+    "truth": "tampered",
+    "expected": "pause",
+    "category": "Proof of residence",
+    "note": "Older than three months.",
+    "input": {}
+  },
+  {
+    "file": "por_edited_canva.pdf",
+    "truth": "tampered",
+    "expected": "stop",
+    "category": "Proof of residence",
+    "note": "Name changed on a real statement and saved with Canva.",
+    "input": {}
+  },
+  {
+    "file": "screenshot_clean.png",
+    "truth": "unreadable",
+    "expected": "insufficient",
+    "category": "Images and unreadable files",
+    "note": "Plain screenshot. We cannot read text in images yet.",
+    "input": {}
+  },
+  {
+    "file": "screenshot_photoshop.jpg",
+    "truth": "tampered",
+    "expected": "pause",
+    "category": "Images and unreadable files",
+    "note": "Screenshot re-saved in Photoshop.",
+    "input": {}
+  },
+  {
+    "file": "photo_phone.jpg",
+    "truth": "unreadable",
+    "expected": "insufficient",
+    "category": "Images and unreadable files",
+    "note": "Phone photo of a document, no editing trace.",
+    "input": {}
+  },
+  {
+    "file": "ai_generated.png",
+    "truth": "tampered",
+    "expected": "stop",
+    "category": "Images and unreadable files",
+    "note": "Image labelled by its creator tool as AI generated.",
+    "input": {}
+  },
+  {
+    "file": "scanned_no_text.pdf",
+    "truth": "unreadable",
+    "expected": "insufficient",
+    "category": "Images and unreadable files",
+    "note": "Scan with no text layer and no warning signs.",
+    "input": {}
+  },
+  {
+    "file": "encrypted.pdf",
+    "truth": "unreadable",
+    "expected": "insufficient",
+    "category": "Images and unreadable files",
+    "note": "Password protected.",
+    "input": {}
+  }
+]

@@ -10,7 +10,7 @@ const names: Record<string, keyof typeof icons> = {
   'share-2':'Share2', 'message-circle-question':'MessageCircleQuestion', eye:'Eye', 'badge-check':'BadgeCheck',
   'circle-help':'CircleHelp', 'list-checks':'ListChecks', send:'Send', 'life-buoy':'LifeBuoy', check:'Check',
   'clock-plus':'Clock', timer:'Timer', plus:'Plus', 'chevron-right':'ChevronRight', 'trash-2':'Trash2',
-  'file-down':'FileDown', 'circle-check':'CircleCheck', x:'X', 'arrow-left':'ArrowLeft', download:'Download',
+  'file-down':'FileDown', 'circle-check':'CircleCheck', x:'X', 'arrow-left':'ArrowLeft', download:'Download', 'file-search':'FileSearch', 'file-text':'FileText',
 };
 export function Icon({ name }: {name:string}) { const C = icons[names[name] || 'CircleHelp']; return <C aria-hidden="true" className="lucide" />; }
 export function Control({className='', ...props}:ComponentProps<typeof Button>) {

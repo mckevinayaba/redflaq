@@ -1,0 +1,85 @@
+import { useRef, useState } from 'react';
+import { Control, Icon } from './controls';
+import { downloadEvidence } from './Evidence';
+import { inspectDocument } from './forensics/inspect';
+import { browserPdfReader } from './forensics/pdfReader';
+import { METHOD_LABEL, type DocKind, type DocumentReport } from './forensics/types';
+
+const KINDS: [string, string, DocKind | undefined][] = [['auto', 'Work it out', undefined], ['pop', 'Proof of payment', 'proof_of_payment'], ['por', 'Proof of address', 'proof_of_residence']];
+const SAMPLES: [string, string][] = [
+  ['pop_genuine_fnb.pdf', 'Clean proof of payment'],
+  ['pop_edited_ilovepdf.pdf', 'Edited proof of payment'],
+  ['pop_future_dated.pdf', 'Future-dated payment'],
+  ['pop_canva.pdf', 'Made in Canva'],
+  ['por_stale.pdf', 'Old proof of address'],
+  ['pop_renamed_image.pdf', 'Photo renamed as PDF'],
+];
+// Samples are checked as of the day they were made, so date rules give the same result every time.
+const SAMPLE_DAY = new Date('2026-11-28T10:00:00+02:00');
+const CLS: Record<DocumentReport['state'], string> = { stop: 'stop', pause: 'pause', none_found: 'go', insufficient: 'care' };
+const SUMMARY: Record<DocumentReport['state'], string> = {
+  stop: 'We found strong warning signs in this file. Do not hand over anything until you have confirmed it independently.',
+  pause: 'We found something worth checking before you rely on this document.',
+  none_found: 'We did not find known warning signs in this file. That is not proof it is genuine.',
+  insufficient: 'We could not read enough of this file to give you a useful result.',
+};
+const STEPS = ['Checking the file type', 'Reading the file history', 'Reading the words in it', 'Writing your next steps'];
+const size = (n: number) => (n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+
+export default function DocumentCheck({ onBack, onRecover, notify }: { onBack: () => void; onRecover: () => void; notify: (m: string) => void }) {
+  const input = useRef<HTMLInputElement>(null);
+  const [kind, setKind] = useState('auto'), [amount, setAmount] = useState(''), [name, setName] = useState('');
+  const [busy, setBusy] = useState(false), [progress, setProgress] = useState(0), [report, setReport] = useState<DocumentReport | null>(null), [checked, setChecked] = useState<number[]>([]);
+
+  async function check(bytes: Uint8Array, fileName: string, now?: Date) {
+    if (bytes.length > 20 * 1024 * 1024) { notify('Choose a file smaller than 20 MB.'); return; }
+    setBusy(true); setReport(null); setChecked([]); setProgress(0);
+    const work = inspectDocument({ bytes, fileName, claimedKind: KINDS.find((k) => k[0] === kind)?.[2], expectedAmount: amount.trim() || undefined, expectedName: name.trim() || undefined, now }, browserPdfReader);
+    for (let i = 1; i <= 4; i++) { await new Promise((r) => setTimeout(r, 350)); setProgress(i); }
+    try { setReport(await work); } catch { notify('We could not open this file. Try the original PDF.'); }
+    setBusy(false); window.scrollTo(0, 0);
+  }
+  async function onFile(file: File) { check(new Uint8Array(await file.arrayBuffer()), file.name); }
+  async function sample(file: string) {
+    try { const res = await fetch(`/samples/documents/${file}`); if (!res.ok) throw new Error(); check(new Uint8Array(await res.arrayBuffer()), file, SAMPLE_DAY); } catch { notify('Sample unavailable offline.'); }
+  }
+  function download(r: DocumentReport) {
+    downloadEvidence([
+      'REDFLAQ DOCUMENT EVIDENCE CARD', r.checkedAt, `${r.stateLabel} · ${r.kindLabel}`, r.engineLabel, '',
+      `File: ${r.fileName} (${r.fileType}, ${size(r.sizeBytes)})`, `SHA-256: ${r.sha256}`, '',
+      'What we noticed', ...r.noticed.map((n) => `- ${n.text}${n.evidence ? ` [${METHOD_LABEL[n.method]}: ${n.evidence}]` : ''}`), '',
+      'What was verified', ...r.verified.map((v) => `- ${v}`), '', 'Still unknown', ...r.unknown.map((u) => `- ${u}`), '',
+      'Do this next', ...r.nextSteps.map((s) => `- ${s}`), '', r.limitations, 'This is not a judgement of any person. Do not confront anyone based on this check.',
+    ].join('\n'));
+  }
+
+  if (busy) return <section className="page analyzing"><div className="pulse"><Icon name="file-search"/></div><h1 className="h2">Checking your document</h1><ul className="steps">{STEPS.map((s, i) => <li key={s} className={progress > i ? 'done' : ''}><Icon name="circle-check"/>{s}</li>)}</ul><p className="muted small doc-private"><Icon name="lock"/>The file is checked on this device. It is not uploaded.</p></section>;
+
+  if (report) {
+    const r = report;
+    return <section className="page"><article className="paper" aria-labelledby="dh">
+      <div className={`verdict ${CLS[r.state]}`}><p className="eyebrow">RedFlaq evidence card · {r.kindLabel}</p><h2 id="dh">{r.stateLabel}</h2><p>{SUMMARY[r.state]}</p><div className="ctx"><span>{r.engineLabel.split('.')[0]}</span><span>File stayed on this device</span><span>Checked {new Date(r.checkedAt).toLocaleTimeString('en-ZA', { hour: '2-digit', minute: '2-digit' })}</span></div></div>
+      <div className="ev"><h4><Icon name="eye"/>What we noticed</h4><ul>{r.noticed.length ? r.noticed.map((n) => <li key={n.id}><span className={`k ${n.severity === 'strong' ? 'red' : n.severity === 'medium' ? 'amber' : 'grey'}`}/><span>{n.text}<span className="prov">{METHOD_LABEL[n.method]}{n.evidence ? ` · ${n.evidence}` : ''}</span></span></li>) : <li><span className="k grey"/><span>No known warning patterns in this file.</span></li>}</ul></div>
+      <div className="ev"><h4><Icon name="badge-check"/>What was verified</h4><ul>{r.verified.map((v) => <li key={v}><span className="k green"/><span>{v}</span></li>)}<li><span className="k grey"/><span>Nothing about the payment, the issuer or the person was verified.<span className="prov">RedFlaq only marks something as verified when it is confirmed directly, not from what a document says.</span></span></li></ul></div>
+      <div className="ev"><h4><Icon name="circle-help"/>Still unknown</h4><ul>{r.unknown.map((u) => <li key={u}><span className="k grey"/><span>{u}</span></li>)}</ul></div>
+      <div className="ev todo"><h4><Icon name="list-checks"/>Do this next</h4><ul>{r.nextSteps.map((t, i) => <li key={t} className={checked.includes(i) ? 'checked' : ''}><input type="checkbox" checked={checked.includes(i)} onChange={(e) => setChecked((p) => (e.target.checked ? [...p, i] : p.filter((n) => n !== i)))} aria-label={`Mark step ${i + 1} done`}/><span>{t}</span></li>)}</ul></div>
+      <div className="ev doc-file"><h4><Icon name="file-text"/>The file we checked</h4><dl><dt>Name</dt><dd>{r.fileName}</dd><dt>Type</dt><dd>{r.fileType}{r.pages ? ` · ${r.pages} page${r.pages > 1 ? 's' : ''}` : ''} · {size(r.sizeBytes)}</dd><dt>Fingerprint</dt><dd className="mono">{r.sha256.slice(0, 16)}…{r.sha256.slice(-8)}</dd></dl></div>
+      <div className="paper-actions"><Control className="btn primary" onClick={() => download(r)}><Icon name="download"/>Download evidence card</Control><Control className="btn ghost" onClick={() => setReport(null)}><Icon name="file-search"/>Check another document</Control>{r.kind === 'proof_of_payment' && <Control className="btn ghost" onClick={onRecover}><Icon name="life-buoy"/>I already handed over. Help me now</Control>}</div>
+      <p className="disclaimer">{r.limitations} Never treat a document as proof that money was paid. This is guidance, not a judgement of any person.</p>
+    </article><div className="feedback"><span>Was this useful?</span><Control onClick={() => notify('Thank you. Feedback is not sent or stored in this version.')}>Yes</Control><Control onClick={() => notify('Thank you. Feedback is not sent or stored in this version.')}>Not really</Control><Control onClick={onBack}>Back to Check</Control></div></section>;
+  }
+
+  return <section className="page"><div className="hero"><p className="eyebrow">Document check</p><h1 className="h-display hero-title sub-title">Is this document real?</h1><p className="lede">Check a proof of payment, a proof of address, a payslip or a statement before you hand anything over.</p>
+    <div className="composer doc-composer">
+      <p className="eyebrow">What is it?</p>
+      <div className="chips doc-kinds" role="radiogroup" aria-label="Document type">{KINDS.map(([id, label]) => <Control key={id} role="radio" aria-checked={kind === id} className={`chip ${kind === id ? 'on' : ''}`} onClick={() => setKind(id)}>{label}</Control>)}</div>
+      <div className="doc-fields"><div className="field"><label htmlFor="doc-amount">Amount you were told was paid (optional)</label><input id="doc-amount" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="For example 6500"/></div><div className="field"><label htmlFor="doc-name">Name that should be on it (optional)</label><input id="doc-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="For example Thabo Mokoena"/></div></div>
+      <input ref={input} type="file" hidden accept="application/pdf,image/png,image/jpeg,image/webp,image/heic,.pdf,.heic" aria-label="Choose a document" onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f); e.target.value = ''; }}/>
+      <Control className="btn coral full doc-pick" onClick={() => input.current?.click()}><Icon name="file-search"/>Choose a document to check</Control>
+    </div>
+    <p className="privacy-line"><Icon name="lock"/>Your file is checked on this device. It is never uploaded or stored.</p>
+  </div>
+  <div className="section"><div className="section-head"><h2 className="h2">Or try a sample</h2></div><p className="muted small">These are documents we made for testing. They are not real bank documents. Samples are checked as of 28 November 2026, the day they were made.</p><div className="samples doc-samples">{SAMPLES.map(([file, label]) => <Control key={file} className="sample" onClick={() => sample(file)}>Try: {label}</Control>)}</div></div>
+  <div className="section"><div className="section-head"><h2 className="h2">What this checks</h2></div><div className="tile-list">{[['Whether the file is what it says it is', 'A photo renamed as a PDF is caught straight away.'], ['Whether it was changed after it was made', 'Edits leave traces in the file history.'], ['Which software made it', 'Banks do not issue documents from Canva or Photoshop.'], ['Dates, amounts and wording', 'Future dates, scheduled payments and amounts that do not match.']].map(([t, s]) => <div className="row" key={t}><span><b>{t}</b><span>{s}</span></span><Icon name="circle-check"/></div>)}</div><p className="muted small doc-limit">It cannot confirm that money was paid or that someone lives at an address. Only your banking app or the issuer can.</p></div>
+  </section>;
+}

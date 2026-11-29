@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { Control, Icon } from './controls';
 import { DOORS, INTENTS, SAMPLES } from './data';
+import { PersonCheckIcon, MessageScanIcon, DocumentScanIcon } from './icons/RedFlaqIcons';
 
 export default function Composer({text,intent,onText,onRun,onImage,onVoice,onDocument,recording}:{text:string;intent:string|null;onText:(v:string)=>void;onRun:(text:string,intent?:string)=>void;onImage:(file:File)=>void;onVoice:()=>void;onDocument:()=>void;recording:boolean}) {
   const input=useRef<HTMLInputElement>(null);
@@ -24,9 +25,44 @@ export default function Composer({text,intent,onText,onRun,onImage,onVoice,onDoc
   </>;
 }
 
-/** The three main things RedFlaq checks, as big, obvious buttons. */
-export function CheckDoors({onSelect}:{onSelect:(id:string)=>void}) {
-  return <div className="doors">{DOORS.map((d,i)=><Control key={d.id} className={`door ${i===0?'door-main':''}`} onClick={()=>onSelect(d.id)}><span className="door-top"><span className="ic"><Icon name={d.icon}/></span><span className={`door-price ${d.price==='Free'?'free':''}`}>{d.price}</span></span><b>{d.b}</b><span>{d.s}</span><span className="door-go">{i===0?'Start':'Open'}<Icon name="arrow-right"/></span></Control>)}</div>;
+const DOOR_ICONS = {
+  person: <PersonCheckIcon size={36}/>,
+  message: <MessageScanIcon size={22}/>,
+  document: <DocumentScanIcon size={22}/>,
+};
+
+/**
+ * Three entry points — person check is visually primary (it is where RedFlaq started),
+ * message and document share a secondary row. No identical icon containers.
+ */
+export function CheckDoors({ onSelect }: { onSelect: (id: string) => void }) {
+  const [primary, ...secondary] = DOORS;
+  return (
+    <div className="doors-layout">
+      <Control className="door-hero" onClick={() => onSelect(primary.id)}>
+        <span className="door-hero-icon" aria-hidden="true">{DOOR_ICONS[primary.id as keyof typeof DOOR_ICONS]}</span>
+        <span className="door-hero-body">
+          <span className="eyebrow">Where RedFlaq started</span>
+          <b>{primary.b}</b>
+          <span>{primary.s}</span>
+          <span className="door-hero-foot">
+            <span className="door-badge">{primary.price}</span>
+            <span className="door-cta-label">Start a check<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+          </span>
+        </span>
+      </Control>
+      <div className="door-pair">
+        {secondary.map(d => (
+          <Control key={d.id} className="door-mini" onClick={() => onSelect(d.id)}>
+            <span className="door-mini-icon" aria-hidden="true">{DOOR_ICONS[d.id as keyof typeof DOOR_ICONS]}</span>
+            <b>{d.b}</b>
+            <span>{d.s}</span>
+            <span className="door-free">Free</span>
+          </Control>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 export function IntentGrid({onSelect}:{onSelect:(intent:string)=>void}) {
